@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grants Tracker | Ops HQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a24;
+      --bg-hover: #252532;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+      --text-muted: #6b6b7b;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --border: #2a2a3a;
+      --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    header { margin-bottom: 2rem; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon { width: 40px; height: 40px; background: var(--gradient-1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .logo-text { font-size: 1.5rem; font-weight: 700; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .timestamp { color: var(--text-muted); font-size: 0.875rem; }
+    .subtitle { color: var(--text-secondary); font-size: 1rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: transform 0.2s, border-color 0.2s; }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
+    .stat-card.urgent { border-color: var(--accent-red); background: linear-gradient(135deg, var(--bg-card) 0%, rgba(239, 68, 68, 0.1) 100%); }
+    .stat-card.success { border-color: var(--accent-green); }
+    .stat-label { color: var(--text-secondary); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+    .stat-card.urgent .stat-value { color: var(--accent-red); }
+    .stat-card.success .stat-value { color: var(--accent-green); }
+    .stat-change { font-size: 0.875rem; color: var(--text-muted); }
+
+    .alert-banner { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(245, 158, 11, 0.2) 100%); border: 1px solid var(--accent-red); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+    .alert-banner.hidden { display: none; }
+    .alert-icon { font-size: 1.5rem; }
+    .alert-title { font-weight: 600; color: var(--accent-red); }
+    .alert-subtitle { color: var(--text-secondary); font-size: 0.875rem; }
+
+    .section { margin-bottom: 2rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .section-title { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+    .filter-tabs { display: flex; gap: 0.5rem; }
+    .filter-tab { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-size: 0.875rem; cursor: pointer; transition: all 0.2s; }
+    .filter-tab:hover { background: var(--bg-hover); }
+    .filter-tab.active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+
+    .grants-grid { display: grid; gap: 1rem; }
+    .grant-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: all 0.2s; cursor: pointer; position: relative; overflow: hidden; }
+    .grant-card:hover { transform: translateX(4px); border-color: var(--accent-blue); }
+    .grant-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent-blue); }
+    .grant-card.urgent::before { background: var(--accent-red); }
+    .grant-card.warning::before { background: var(--accent-amber); }
+    .grant-card.won::before { background: var(--accent-green); }
+
+    .grant-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .grant-name { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); flex: 1; margin-right: 1rem; }
+    .grant-amount { font-size: 1.25rem; font-weight: 700; color: var(--accent-green); white-space: nowrap; }
+    .grant-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .meta-item { display: flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; color: var(--text-secondary); }
+
+    .deadline-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 500; }
+    .deadline-badge.urgent { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+    .deadline-badge.warning { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+    .deadline-badge.safe { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+    .deadline-badge.missed { background: rgba(107, 107, 123, 0.2); color: var(--text-muted); text-decoration: line-through; }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; }
+    .status-badge.research { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+    .status-badge.applying { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+    .status-badge.submitted { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+    .status-badge.won { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+    .status-badge.lost { background: rgba(107, 107, 123, 0.2); color: var(--text-muted); }
+
+    .grant-progress { margin-top: 1rem; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.375rem; }
+    .progress-bar { height: 6px; background: var(--bg-hover); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--gradient-1); border-radius: 3px; transition: width 0.5s ease; }
+    .progress-fill.complete { background: var(--accent-green); }
+
+    .loading { text-align: center; padding: 4rem 2rem; color: var(--text-secondary); }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent-blue); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-secondary); }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+    .notion-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-blue); text-decoration: none; font-size: 0.875rem; margin-top: 1rem; }
+    .notion-link:hover { text-decoration: underline; }
+    .error-state { text-align: center; padding: 4rem 2rem; color: var(--accent-red); }
+    .error-state button { margin-top: 1rem; padding: 0.75rem 1.5rem; background: var(--accent-red); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.875rem; }
+
+    .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .summary-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .summary-title { font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .funding-bar { display: flex; height: 32px; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+    .funding-segment { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: white; min-width: 40px; }
+    .funding-segment.won { background: var(--accent-green); }
+    .funding-segment.pending { background: var(--accent-amber); }
+    .funding-segment.potential { background: var(--accent-blue); }
+    .funding-legend { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--text-secondary); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-value { font-size: 1.75rem; }
+      .header-top { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .grant-header { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div class="logo">
+          <div class="logo-icon">💰</div>
+          <h1 class="logo-text">Grants Tracker</h1>
+        </div>
+        <div class="timestamp" id="timestamp">Loading...</div>
+      </div>
+      <p class="subtitle">Track funding opportunities, deadlines, and application progress across all projects</p>
+    </header>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading grants from Notion...</p>
+    </div>
+
+    <div id="content" style="display: none;">
+      <div id="alert-banner" class="alert-banner hidden">
+        <span class="alert-icon">🚨</span>
+        <div class="alert-text">
+          <div class="alert-title">Upcoming Deadlines</div>
+          <div class="alert-subtitle" id="alert-message">You have grants due within 7 days</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-total">
+          <div class="stat-label">Total Opportunities</div>
+          <div class="stat-value" id="total-grants">-</div>
+          <div class="stat-change">in pipeline</div>
+        </div>
+        <div class="stat-card" id="stat-urgent">
+          <div class="stat-label">Due This Week</div>
+          <div class="stat-value" id="urgent-grants">-</div>
+          <div class="stat-change">requires action</div>
+        </div>
+        <div class="stat-card" id="stat-applying">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="applying-grants">-</div>
+          <div class="stat-change">actively working</div>
+        </div>
+        <div class="stat-card success" id="stat-won">
+          <div class="stat-label">Won</div>
+          <div class="stat-value" id="won-grants">-</div>
+          <div class="stat-change">secured funding</div>
+        </div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="summary-title">Funding Pipeline</div>
+          <div class="funding-bar" id="funding-bar"></div>
+          <div class="funding-legend" id="funding-legend"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title"><span>📋</span>All Grants</h2>
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="active">Active</button>
+            <button class="filter-tab" data-filter="won">Won</button>
+            <button class="filter-tab" data-filter="lost">Lost</button>
+          </div>
+        </div>
+        <div class="grants-grid" id="grants-list"></div>
+      </div>
+
+      <a href="https://www.notion.so/s7yle/Ops-HQ-2fced2644bae8073b1a3ebc327ab67ee" target="_blank" class="notion-link">
+        <span>📝</span><span>Open in Notion Ops HQ</span>
+      </a>
+    </div>
+
+    <div id="error" class="error-state" style="display: none;">
+      <h3>⚠️ Failed to load grants</h3>
+      <p id="error-message">Could not connect to Notion API</p>
+      <button onclick="location.reload()">Retry</button>
+    </div>
+  </div>
+
+  <script>
+    const mockGrants = [
+      { id: 'grant-1', name: 'K-Startup Global IP Star Program', amount: 50000000, currency: 'KRW', deadline: '2026-02-28', status: 'Applying', organization: 'KISED', project: 'Ark Academy', progress: 75, description: 'Global expansion support for edtech startups' },
+      { id: 'grant-2', name: 'Seoul AI Innovation Grant', amount: 30000000, currency: 'KRW', deadline: '2026-03-15', status: 'Research', organization: 'Seoul Gov', project: 'Woojoosnt', progress: 25, description: 'AI automation solutions for SMEs' },
+      { id: 'grant-3', name: 'FoodTech Startup Support', amount: 20000000, currency: 'KRW', deadline: '2026-03-20', status: 'Research', organization: 'KFTA', project: 'Oilyburger', progress: 10, description: 'Innovation in food service industry' },
+      { id: 'grant-4', name: 'EdTech Content Development', amount: 100000000, currency: 'KRW', deadline: '2026-04-30', status: 'Research', organization: 'MOE', project: 'Ark Academy', progress: 0, description: 'AI literacy curriculum development' },
+      { id: 'grant-5', name: 'Global Expansion Support 2025', amount: 80000000, currency: 'KRW', deadline: '2026-01-15', status: 'Lost', organization: 'KOTRA', project: 'Woojoosnt', progress: 0, description: 'Export market entry support' },
+      { id: 'grant-6', name: 'R&D Tax Credit (2025)', amount: 15000000, currency: 'KRW', deadline: '2025-12-31', status: 'Won', organization: 'NTS', project: 'Woojoosnt', progress: 100, description: 'Tax credit for software development' }
+    ];
+
+    let currentFilter = 'all';
+
+    function formatCurrency(amount, currency) {
+      if (currency === 'KRW') return '₩' + (amount / 1000000).toFixed(0) + 'M';
+      return '$' + (amount / 1000).toFixed(0) + 'K';
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function getDaysUntil(dateStr) {
+      return Math.ceil((new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDeadlineBadge(deadline, status) {
+      if (status === 'Won' || status === 'Lost') return '<span class="deadline-badge missed">Closed</span>';
+      const days = getDaysUntil(deadline);
+      if (days < 0) return `<span class="deadline-badge missed">${Math.abs(days)} days overdue</span>`;
+      if (days <= 7) return `<span class="deadline-badge urgent">${days} days left</span>`;
+      if (days <= 30) return `<span class="deadline-badge warning">${days} days left</span>`;
+      return `<span class="deadline-badge safe">${days} days left</span>`;
+    }
+
+    function getStatusBadge(status) {
+      return `<span class="status-badge ${status.toLowerCase().replace(' ', '-')}">${status}</span>`;
+    }
+
+    function renderGrants(grants) {
+      const container = document.getElementById('grants-list');
+      let filtered = grants;
+      if (currentFilter === 'active') filtered = grants.filter(g => ['Research', 'Applying', 'Submitted'].includes(g.status));
+      else if (currentFilter === 'won') filtered = grants.filter(g => g.status === 'Won');
+      else if (currentFilter === 'lost') filtered = grants.filter(g => g.status === 'Lost');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No grants found for this filter</p></div>';
+        return;
+      }
+
+      filtered.sort((a, b) => {
+        if (a.status === 'Won' || a.status === 'Lost') return 1;
+        if (b.status === 'Won' || b.status === 'Lost') return -1;
+        return new Date(a.deadline) - new Date(b.deadline);
+      });
+
+      container.innerHTML = filtered.map(grant => {
+        const days = getDaysUntil(grant.deadline);
+        let cardClass = '';
+        if (grant.status === 'Won') cardClass = 'won';
+        else if (days < 0 || days <= 3) cardClass = 'urgent';
+        else if (days <= 14) cardClass = 'warning';
+
+        return `
+          <div class="grant-card ${cardClass}" onclick="window.open('https://notion.so/${grant.id}', '_blank')">
+            <div class="grant-header">
+              <div class="grant-name">${grant.name}</div>
+              <div class="grant-amount">${formatCurrency(grant.amount, grant.currency)}</div>
+            </div>
+            <div class="grant-meta">
+              <div class="meta-item"><span>🏢</span><span>${grant.organization}</span></div>
+              <div class="meta-item"><span>📁</span><span>${grant.project}</span></div>
+              <div class="meta-item"><span>📅</span><span>${formatDate(grant.deadline)}</span></div>
+              ${getDeadlineBadge(grant.deadline, grant.status)}
+              ${getStatusBadge(grant.status)}
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">${grant.description}</p>
+            <div class="grant-progress">
+              <div class="progress-label"><span>Application Progress</span><span>${grant.progress}%</span></div>
+              <div class="progress-bar"><div class="progress-fill ${grant.progress === 100 ? 'complete' : ''}" style="width: ${grant.progress}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateStats(grants) {
+      const total = grants.length;
+      const active = grants.filter(g => ['Research', 'Applying', 'Submitted'].includes(g.status));
+      const urgent = active.filter(g => getDaysUntil(g.deadline) <= 7 && getDaysUntil(g.deadline) >= 0);
+      const applying = grants.filter(g => g.status === 'Applying');
+      const won = grants.filter(g => g.status === 'Won');
+
+      document.getElementById('total-grants').textContent = total;
+      document.getElementById('urgent-grants').textContent = urgent.length;
+      document.getElementById('applying-grants').textContent = applying.length;
+      document.getElementById('won-grants').textContent = won.length;
+
+      if (urgent.length > 0) {
+        document.getElementById('stat-urgent').classList.add('urgent');
+        document.getElementById('alert-banner').classList.remove('hidden');
+        document.getElementById('alert-message').textContent = `You have ${urgent.length} grant${urgent.length > 1 ? 's' : ''} due within 7 days. Click any card to open in Notion.`;
+      }
+
+      const wonAmount = won.reduce((sum, g) => sum + g.amount, 0);
+      const pendingAmount = grants.filter(g => ['Applying', 'Submitted'].includes(g.status)).reduce((sum, g) => sum + g.amount, 0);
+      const potentialAmount = grants.filter(g => g.status === 'Research').reduce((sum, g) => sum + g.amount, 0);
+      const totalAmount = wonAmount + pendingAmount + potentialAmount;
+
+      if (totalAmount > 0) {
+        const wonPct = Math.max(15, (wonAmount / totalAmount * 100).toFixed(0));
+        const pendingPct = Math.max(15, (pendingAmount / totalAmount * 100).toFixed(0));
+        const potentialPct = 100 - wonPct - pendingPct;
+        
+        document.getElementById('funding-bar').innerHTML = `
+          <div class="funding-segment won" style="width: ${wonPct}%">${formatCurrency(wonAmount, 'KRW')}</div>
+          <div class="funding-segment pending" style="width: ${pendingPct}%">${formatCurrency(pendingAmount, 'KRW')}</div>
+          <div class="funding-segment potential" style="width: ${potentialPct}%">${formatCurrency(potentialAmount, 'KRW')}</div>
+        `;
+
+        document.getElementById('funding-legend').innerHTML = `
+          <div class="legend-item"><div class="legend-dot" style="background: var(--accent-green)"></div><span>Won: ${formatCurrency(wonAmount, 'KRW')}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--accent-amber)"></div><span>Pending: ${formatCurrency(pendingAmount, 'KRW')}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--accent-blue)"></div><span>Potential: ${formatCurrency(potentialAmount, 'KRW')}</span></div>
+        `;
+      }
+    }
+
+    function setupFilters() {
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentFilter = tab.dataset.filter;
+          renderGrants(mockGrants);
+        });
+      });
+    }
+
+    async function loadGrants() {
+      try {
+        await new Promise(resolve => setTimeout(resolve, 600));
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        document.getElementById('timestamp').textContent = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        updateStats(mockGrants);
+        renderGrants(mockGrants);
+        setupFilters();
+      } catch (error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('error-message').textContent = error.message;
+      }
+    }
+
+    loadGrants();
+  </script>
+</body>
+</html>
