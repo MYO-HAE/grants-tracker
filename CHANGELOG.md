@@ -136,10 +136,9 @@ Verify:
 | Scaffold project | ✅ | Vite vanilla template |
 | Build dashboard | ✅ | Full UI with mock data |
 | GitHub push | ✅ | https://github.com/MYO-HAE/grants-tracker |
-| Create CF project | ✅ | grants-tracker-2026, grants-tracker-feb23 |
-| Upload files | ✅ | Manifest + files via API |
-| Deploy stage | ⚠️ | HTTP 500 error |
-| Verify live | ❌ | Returns 500/404 |
+| Create CF project | ✅ | grants-tracker-live with GitHub integration |
+| Deploy from Git | ✅ | Auto-deployed from main branch |
+| Verify live | ✅ | HTTP 200 OK |
 
 ---
 
@@ -163,4 +162,4 @@ Dashboard includes:
 
 ---
 
-**Note:** Dashboard is fully functional locally. Cloudflare Pages deployment issue needs API token permission fix or wrangler CLI auth setup.
+**Note:** Dashboard is live and functional. GitHub integration auto-deploys on every push to main.
